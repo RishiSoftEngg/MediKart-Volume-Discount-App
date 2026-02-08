@@ -157,6 +157,7 @@ import {
 // }
 
 
+
 export function cartLinesDiscountsGenerateRun(
   input: CartLinesDiscountsGenerateRunInput,
 ): CartLinesDiscountsGenerateRunResult {
@@ -167,29 +168,35 @@ export function cartLinesDiscountsGenerateRun(
 
   const percent = Number(config.percentOff ?? 10);
   const minQty = Number(config.minQty ?? 2);
-  const selectedProducts = config.products ?? [];
+
+  // FIX: Extract IDs properly
+  const selectedProducts: string[] = (config.products ?? []).map((p: any) =>
+    typeof p === "string" ? p : p.id
+  );
 
   if (!selectedProducts.length) {
     return { operations: [] };
   }
 
-  // Count total selected products in cart
+  // Count total quantity of selected products
   let totalSelectedQty = 0;
 
   for (const line of input.cart.lines) {
     if (line.merchandise.__typename !== "ProductVariant") continue;
 
-    if (selectedProducts.includes(line.merchandise.product.id)) {
+    const productId = line.merchandise.product.id;
+
+    if (selectedProducts.includes(productId)) {
       totalSelectedQty += line.quantity;
     }
   }
 
-  // If threshold not met → no discount
+  // If threshold not met
   if (totalSelectedQty < minQty) {
     return { operations: [] };
   }
 
-  // Apply discount to entire cart subtotal
+  // Apply global cart discount
   return {
     operations: [
       {

@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 export default function MedikartDiscount() {
 
     const [percent, setPercent] = useState("10");
-    const [products, setProducts] = useState<string[]>([]);
+    const [products, setProducts] = useState<{ id: string; title: string; image?: string }[]>([]);
     const [loadingConfig, setLoadingConfig] = useState(true);
     const [showSuccessBanner, setShowSuccessBanner] = useState(false);
     const [showErrorBanner, setShowErrorBanner] = useState(false);
@@ -43,8 +43,13 @@ export default function MedikartDiscount() {
         });
 
         if (selection) {
-            const ids = selection.map((p: any) => p.id);
-            setProducts(ids);
+            const selected = selection.map((p: any) => ({
+                id: p.id,
+                title: p.title,
+                image: p.images?.[0]?.originalSrc,
+            }));
+
+            setProducts(selected);
         }
     }
 
@@ -122,12 +127,36 @@ export default function MedikartDiscount() {
                         <Button onClick={selectProducts}>
                             Select Products ({products.length.toString()})
                         </Button>
+                        <Text as="h3" variant="headingMd">
+                            Selected Products List:
+                        </Text>
+                        {products.map((p) => (
+                            <div
+                                key={p.id}
+                                style={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    gap: "10px",
+                                }}
+                            >
+                                {p.image && (
+                                    <img
+                                        src={p.image}
+                                        alt={p.title}
+                                        style={{
+                                            width: 40,
+                                            height: 40,
+                                            objectFit: "cover",
+                                            borderRadius: 6,
+                                        }}
+                                    />
+                                )}
 
-                        {products.length > 0 && (
-                            <Text as="p" variant="bodySm" tone="subdued">
-                                {products.length} product(s) selected
-                            </Text>
-                        )}
+                                <Text as="p" variant="bodySm">
+                                    {p.title}
+                                </Text>
+                            </div>
+                        ))}
 
                         <TextField
                             label="Discount percentage"
