@@ -1,0 +1,13 @@
+{% assign rules = shop.metafields.volume_discount.rules.value | parse_json %}
+
+{% if rules.products contains product.id %}
+  <p>Buy 2, get {{ rules.percentOff }}% off</p>
+{% endif %}
+
+{% schema %}
+{
+  "name": "Medikart Discount Widget",
+  "target": "section",
+  "settings": []
+}
+{% endschema %}

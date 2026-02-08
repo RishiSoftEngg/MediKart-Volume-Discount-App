@@ -1,0 +1,153 @@
+import { Page, Card, TextField, Button, BlockStack, Spinner, Text } from "@shopify/polaris";
+import { useState, useEffect } from "react";
+
+export default function MedikartDiscount() {
+
+    const [percent, setPercent] = useState("10");
+    const [products, setProducts] = useState<string[]>([]);
+    const [loadingConfig, setLoadingConfig] = useState(true);
+    const [showSuccessBanner, setShowSuccessBanner] = useState(false);
+    const [showErrorBanner, setShowErrorBanner] = useState(false);
+    const [loadingSave, setLoadingSave] = useState(false);
+
+    useEffect(() => {
+        async function loadConfig() {
+            try {
+                const res = await fetch("/api/get-config");
+                const data = await res.json();
+
+                if (data?.percentOff) {
+                    setPercent(String(data.percentOff));
+                } else {
+                    setPercent("10");
+                }
+
+                if (data?.products) {
+                    setProducts(data.products);
+                }
+
+            } catch {
+                setPercent("10");
+            } finally {
+                setLoadingConfig(false);
+            }
+        }
+
+        loadConfig();
+    }, []);
+
+    async function selectProducts() {
+        const selection = await (window as any).shopify.resourcePicker({
+            type: "product",
+            multiple: true,
+        });
+
+        if (selection) {
+            const ids = selection.map((p: any) => p.id);
+            setProducts(ids);
+        }
+    }
+
+    async function saveConfig() {
+        try {
+            setLoadingSave(true);
+
+            const res = await fetch("/api/save-config", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    percentOff: percent,
+                    minQty: 2,
+                    products
+                }),
+            });
+
+            if (!res.ok) {
+                throw new Error("API failed");
+            }
+
+            setShowSuccessBanner(true);
+            setTimeout(() => setShowSuccessBanner(false), 4000);
+
+        } catch (err) {
+            setShowErrorBanner(true);
+            setTimeout(() => setShowErrorBanner(false), 4000);
+        } finally {
+            setLoadingSave(false);
+        }
+    }
+
+    if (loadingConfig) {
+        return (
+            <Page title="Volume Discount">
+                <Card padding="500">
+                    <div style={{ minHeight: "180px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                        <BlockStack align="center" gap="200">
+                            <Spinner accessibilityLabel="Loading configuration" size="large" />
+                            <p style={{ fontSize: "14px", opacity: 0.7 }}>
+                                Loading your discount config...
+                            </p>
+                        </BlockStack>
+                    </div>
+                </Card>
+            </Page>
+        );
+    }
+
+    return (
+        <Page title={`MediKart Buy 2 Get ${percent}% Discount`}>
+            <BlockStack gap="500">
+
+                {showSuccessBanner && (
+                    <s-banner
+                        heading={`${percent}% discount configuration saved successfully!`}
+                        tone="success"
+                        onDismiss={() => setShowSuccessBanner(false)}
+                        dismissible
+                    />
+                )}
+
+                {showErrorBanner && (
+                    <s-banner
+                        heading="Something went wrong while saving configuration."
+                        tone="critical"
+                        onDismiss={() => setShowErrorBanner(false)}
+                        dismissible
+                    />
+                )}
+
+                <Card padding="500">
+                    <BlockStack gap="300">
+
+                        <Button onClick={selectProducts}>
+                            Select Products ({products.length.toString()})
+                        </Button>
+
+                        {products.length > 0 && (
+                            <Text as="p" variant="bodySm" tone="subdued">
+                                {products.length} product(s) selected
+                            </Text>
+                        )}
+
+                        <TextField
+                            label="Discount percentage"
+                            value={percent}
+                            onChange={setPercent}
+                            autoComplete="off"
+                        />
+
+                        <Button
+                            variant="primary"
+                            onClick={saveConfig}
+                            loading={loadingSave}
+                        >
+                            Save
+                        </Button>
+
+                    </BlockStack>
+                </Card>
+
+            </BlockStack>
+        </Page>
+    );
+}
