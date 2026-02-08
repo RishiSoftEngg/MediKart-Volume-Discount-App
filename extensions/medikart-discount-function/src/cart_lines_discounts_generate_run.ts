@@ -157,10 +157,192 @@ import {
 // }
 
 
+// export function cartLinesDiscountsGenerateRun(
+//   input: CartLinesDiscountsGenerateRunInput,
+// ): CartLinesDiscountsGenerateRunResult {
 
-export function cartLinesDiscountsGenerateRun(
-  input: CartLinesDiscountsGenerateRunInput,
-): CartLinesDiscountsGenerateRunResult {
+//   const config = input.shop?.metafield?.value
+//     ? JSON.parse(input.shop.metafield.value)
+//     : {};
+
+//   const percent = Number(config.percentOff ?? 10);
+//   const minQty = Number(config.minQty ?? 2);
+
+//   // Extract product IDs
+//   const selectedProducts: string[] = (config.products ?? []).map((p: any) =>
+//     typeof p === "string" ? p : p.id
+//   );
+
+//   if (!selectedProducts.length) {
+//     return { operations: [] };
+//   }
+
+//   let totalSelectedQty = 0;
+//   const messageCandidates = [];
+
+//   for (const line of input.cart.lines) {
+//     if (line.merchandise.__typename !== "ProductVariant") continue;
+
+//     const productId = line.merchandise.product.id;
+
+//     if (selectedProducts.includes(productId)) {
+//       totalSelectedQty += line.quantity;
+
+//       // add message candidate for cart line
+//       messageCandidates.push({
+//         message: `Eligible: Buy ${minQty}+ items get ${percent}% off`,
+//         targets: [{ cartLine: { id: line.id } }],
+//         value: {
+//           percentage: { value: 0 }, // message only
+//         },
+//       });
+//     }
+//   }
+
+//   // if threshold not met → only show message (optional)
+//   if (totalSelectedQty < minQty) {
+//     return {
+//       operations: [
+//         {
+//           productDiscountsAdd: {
+//             candidates: messageCandidates,
+//             selectionStrategy: ProductDiscountSelectionStrategy.First,
+//           },
+//         },
+//       ],
+//     };
+//   }
+
+//   // threshold met → apply order discount + show line messages
+//   return {
+//     operations: [
+//       {
+//         orderDiscountsAdd: {
+//           candidates: [
+//             {
+//               message: `Buy ${minQty}+ selected items, get ${percent}% off`,
+//               targets: [
+//                 {
+//                   orderSubtotal: {
+//                     excludedCartLineIds: [],
+//                   },
+//                 },
+//               ],
+//               value: {
+//                 percentage: {
+//                   value: percent,
+//                 },
+//               },
+//             },
+//           ],
+//           selectionStrategy: OrderDiscountSelectionStrategy.First,
+//         },
+//       },
+//       {
+//         productDiscountsAdd: {
+//           candidates: messageCandidates,
+//           selectionStrategy: ProductDiscountSelectionStrategy.First,
+//         },
+//       },
+//     ],
+//   };
+// }
+
+//LIVE NOW THIS CODE
+// export function cartLinesDiscountsGenerateRun(
+//   input: CartLinesDiscountsGenerateRunInput,
+// ): CartLinesDiscountsGenerateRunResult {
+
+//   const config = input.shop?.metafield?.value
+//     ? JSON.parse(input.shop.metafield.value)
+//     : {};
+
+//   const percent = Number(config.percentOff ?? 10);
+//   const minQty = Number(config.minQty ?? 2);
+
+//   // Extract product IDs
+//   const selectedProducts: string[] = (config.products ?? []).map((p: any) =>
+//     typeof p === "string" ? p : p.id
+//   );
+
+//   if (!selectedProducts.length) {
+//     return { operations: [] };
+//   }
+
+//   let totalSelectedQty = 0;
+//   const messageCandidates = [];
+
+//   for (const line of input.cart.lines) {
+//     if (line.merchandise.__typename !== "ProductVariant") continue;
+
+//     const productId = line.merchandise.product.id;
+
+//     if (selectedProducts.includes(productId)) {
+//       totalSelectedQty += line.quantity;
+
+//       // add message candidate for cart line
+//       messageCandidates.push({
+//         message: `Eligible: Buy ${minQty}+ items get ${percent}% off`,
+//         targets: [{ cartLine: { id: line.id } }],
+//         value: {
+//           percentage: { value: 0 }, // message only
+//         },
+//       });
+//     }
+//   }
+
+//   // if threshold not met → only show message (optional)
+//   if (totalSelectedQty < minQty) {
+//     return {
+//       operations: [
+//         {
+//           productDiscountsAdd: {
+//             candidates: messageCandidates,
+//             selectionStrategy: ProductDiscountSelectionStrategy.First,
+//           },
+//         },
+//       ],
+//     };
+//   }
+
+//   // threshold met → apply order discount + show line messages
+//   return {
+//     operations: [
+//       {
+//         orderDiscountsAdd: {
+//           candidates: [
+//             {
+//               message: `Buy ${minQty}+ selected items, get ${percent}% off`,
+//               targets: [
+//                 {
+//                   orderSubtotal: {
+//                     excludedCartLineIds: [],
+//                   },
+//                 },
+//               ],
+//               value: {
+//                 percentage: {
+//                   value: percent,
+//                 },
+//               },
+//             },
+//           ],
+//           selectionStrategy: OrderDiscountSelectionStrategy.First,
+//         },
+//       },
+//       {
+//         productDiscountsAdd: {
+//           candidates: messageCandidates,
+//           selectionStrategy: ProductDiscountSelectionStrategy.First,
+//         },
+//       },
+//     ],
+//   };
+// }
+
+
+
+export function cartLinesDiscountsGenerateRun(input: CartLinesDiscountsGenerateRunInput): CartLinesDiscountsGenerateRunResult {
 
   const config = input.shop?.metafield?.value
     ? JSON.parse(input.shop.metafield.value)
@@ -169,8 +351,7 @@ export function cartLinesDiscountsGenerateRun(
   const percent = Number(config.percentOff ?? 10);
   const minQty = Number(config.minQty ?? 2);
 
-  // FIX: Extract IDs properly
-  const selectedProducts: string[] = (config.products ?? []).map((p: any) =>
+  const selectedProducts = (config.products ?? []).map((p: any) =>
     typeof p === "string" ? p : p.id
   );
 
@@ -178,47 +359,43 @@ export function cartLinesDiscountsGenerateRun(
     return { operations: [] };
   }
 
-  // Count total quantity of selected products
+  // Count selected products in cart
   let totalSelectedQty = 0;
 
   for (const line of input.cart.lines) {
     if (line.merchandise.__typename !== "ProductVariant") continue;
 
-    const productId = line.merchandise.product.id;
-
-    if (selectedProducts.includes(productId)) {
+    if (selectedProducts.includes(line.merchandise.product.id)) {
       totalSelectedQty += line.quantity;
     }
   }
 
-  // If threshold not met
   if (totalSelectedQty < minQty) {
     return { operations: [] };
   }
 
-  // Apply global cart discount
+  const candidates = [];
+
+  for (const line of input.cart.lines) {
+    if (line.merchandise.__typename !== "ProductVariant") continue;
+
+    if (!selectedProducts.includes(line.merchandise.product.id)) continue;
+
+    candidates.push({
+      message: `Applied: Buy ${minQty} selected items, get ${percent}% off`,
+      targets: [{ cartLine: { id: line.id } }],
+      value: {
+        percentage: { value: percent },
+      },
+    });
+  }
+
   return {
     operations: [
       {
-        orderDiscountsAdd: {
-          candidates: [
-            {
-              message: `Buy ${minQty}+ selected items, get ${percent}% off`,
-              targets: [
-                {
-                  orderSubtotal: {
-                    excludedCartLineIds: [],
-                  },
-                },
-              ],
-              value: {
-                percentage: {
-                  value: percent,
-                },
-              },
-            },
-          ],
-          selectionStrategy: OrderDiscountSelectionStrategy.First,
+        productDiscountsAdd: {
+          candidates,
+          selectionStrategy: ProductDiscountSelectionStrategy.First,
         },
       },
     ],

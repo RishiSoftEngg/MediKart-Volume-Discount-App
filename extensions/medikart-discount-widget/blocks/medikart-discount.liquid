@@ -1,12 +1,33 @@
 {% assign rules = shop.metafields.volume_discount.rules.value | parse_json %}
 
-{% if rules.products contains product.id %}
-  <p>Buy 2, get {{ rules.percentOff }}% off</p>
+{% if rules %}
+  {% assign product_ids = rules.products | map: 'id' %}
+
+  {% assign total_qty = 0 %}
+  {% for cart_item in cart.items %}
+    {% if product_ids contains cart_item.product.id %}
+      {% assign total_qty = total_qty | plus: cart_item.quantity %}
+    {% endif %}
+  {% endfor %}
+
+  <div style="margin-top:12px;">
+    {% for cart_item in cart.items %}
+      {% if product_ids contains cart_item.product.id %}
+        <div style="font-size:13px;margin-bottom:6px;">
+          {% if total_qty < rules.minQty %}
+            Add {{ rules.minQty | minus: total_qty }} more item(s) to get {{ rules.percentOff }}% OFF
+          {% else %}
+            {{ rules.percentOff }}% discount applied
+          {% endif %}
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
 {% endif %}
 
 {% schema %}
 {
-  "name": "Medikart Discount Widget",
+  "name": "Discount badge",
   "target": "section",
   "settings": []
 }

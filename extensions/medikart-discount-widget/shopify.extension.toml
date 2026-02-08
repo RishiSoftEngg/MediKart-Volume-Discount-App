@@ -1,3 +1,7 @@
-name = "medikart-discount-widget"
-type = "theme"
+api_version = "2026-01"
+
+[[extensions]]
 uid = "ebc9a558-dfeb-ada8-433e-295a48d24ecc771b79b5"
+type = "theme_app_extension"
+name = "Medikart Widget"
+handle = "medikart-discount-widget"
