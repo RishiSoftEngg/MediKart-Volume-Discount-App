@@ -86,13 +86,22 @@ export default function MedikartDiscount() {
         return (
             <Page title="Volume Discount">
                 <Card padding="500">
-                    <div style={{ minHeight: "180px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                        <BlockStack align="center" gap="200">
-                            <Spinner accessibilityLabel="Loading configuration" size="large" />
-                            <p style={{ fontSize: "14px", opacity: 0.7 }}>
-                                Loading your discount config...
-                            </p>
-                        </BlockStack>
+                    <div
+                        style={{
+                            minHeight: "220px",
+                            display: "flex",
+                            flexDirection: "column",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            textAlign: "center",
+                            gap: "12px",
+                        }}
+                    >
+                        <Spinner accessibilityLabel="Loading configuration" size="large" />
+
+                        <Text as="p" variant="bodySm" tone="subdued">
+                            Loading your discount config...
+                        </Text>
                     </div>
                 </Card>
             </Page>

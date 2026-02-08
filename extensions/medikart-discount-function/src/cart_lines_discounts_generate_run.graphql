@@ -1,26 +1,3 @@
-# query CartLinesDiscountsGenerateRunInput {
-#   discount {
-#     metafield(namespace: "$app", key: "function-configuration") {
-#       value
-#     }
-#   }
-#   cart {
-#     lines {
-#       id
-#       quantity
-#       merchandise {
-#         __typename
-#         ... on ProductVariant {
-#           id
-#           product {
-#             id
-#           }
-#         }
-#       }
-#     }
-#   }
-# }
-
 query CartLinesDiscountsGenerateRunInput {
   shop {
     metafield(namespace: "volume_discount", key: "rules") {
